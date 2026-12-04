@@ -74,8 +74,6 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_WindowsAndMessaging",
     "Win32_System_LibraryLoader",
     "Win32_NetworkManagement_IpHelper",
-    "Win32_Devices_Properties",
-    "Win32_System_SystemInformation",
 ] }
 libloading = "0.9"
 

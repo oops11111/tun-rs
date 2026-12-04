@@ -1,4 +1,4 @@
-use crate::platform::windows::device::GUID_NETWORK_ADAPTER;
+use windows_sys::core::GUID;
 use crate::platform::windows::ffi;
 use crate::platform::windows::ffi::decode_utf16;
 use scopeguard::{guard, ScopeGuard};
@@ -22,6 +22,13 @@ use windows_sys::Win32::{
     System::Registry::{KEY_NOTIFY, KEY_QUERY_VALUE, REG_NOTIFY_CHANGE_NAME},
 };
 use winreg::RegKey;
+
+const GUID_NETWORK_ADAPTER: GUID = GUID {
+    data1: 0x4d36e972,
+    data2: 0xe325,
+    data3: 0x11ce,
+    data4: [0xbf, 0xc1, 0x08, 0x00, 0x2b, 0xe1, 0x03, 0x18],
+};
 
 /// Builds a `NET_LUID_LH` from its `NetLuidIndex` and `IfType` bitfields.
 ///
