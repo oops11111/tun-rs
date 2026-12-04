@@ -15,8 +15,6 @@ use std::net::IpAddr;
 use std::sync::RwLock;
 use windows_sys::Win32::NetworkManagement::Ndis::NET_LUID_LH;
 
-
-
 pub(crate) enum Driver {
     Tun(TunDevice),
     Tap(TapDevice),
