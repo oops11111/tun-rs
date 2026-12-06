@@ -61,7 +61,7 @@ impl DeviceImpl {
                     )?;
                 }
                 let description = config.description.as_deref().unwrap_or(name);
-                match TunDevice::create(
+                let tun_device = TunDevice::create(
                     wintun_file,
                     name,
                     description,
@@ -69,10 +69,8 @@ impl DeviceImpl {
                     ring_capacity,
                     delete_driver,
                     wintun_log,
-                ) {
-                    Ok(tun_device) => break tun_device,
-                    Err(e) => return Err(e),
-                }
+                )?;
+                break tun_device;
             };
 
             DeviceImpl {
