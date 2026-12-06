@@ -2,7 +2,7 @@ use crate::builder::DeviceConfig;
 use crate::platform::windows::dns;
 use crate::platform::windows::netsh;
 use crate::platform::windows::tap::TapDevice;
-use crate::platform::windows::tun::{check_adapter_if_orphaned_devices, TunDevice};
+use crate::platform::windows::tun::TunDevice;
 use crate::platform::ETHER_ADDR_LEN;
 use crate::{Layer, ToIpv4Address, ToIpv4Netmask, ToIpv6Address, ToIpv6Netmask};
 use bytes::buf::UninitSlice;
@@ -13,15 +13,7 @@ use std::collections::HashSet;
 use std::io;
 use std::net::IpAddr;
 use std::sync::RwLock;
-use windows_sys::core::GUID;
 use windows_sys::Win32::NetworkManagement::Ndis::NET_LUID_LH;
-
-pub(crate) const GUID_NETWORK_ADAPTER: GUID = GUID {
-    data1: 0x4d36e972,
-    data2: 0xe325,
-    data3: 0x11ce,
-    data4: [0xbf, 0xc1, 0x08, 0x00, 0x2b, 0xe1, 0x03, 0x18],
-};
 
 pub(crate) enum Driver {
     Tun(TunDevice),
@@ -48,7 +40,6 @@ impl DeviceImpl {
             let wintun_file = config.wintun_file.as_deref().unwrap_or("wintun.dll");
             let ring_capacity = config.ring_capacity.unwrap_or(0x20_0000);
             let delete_driver = config.delete_driver.unwrap_or(false);
-            let mut attempts = 0;
             let tun_device = loop {
                 let default_name = format!("tun{count}");
                 count += 1;
@@ -59,21 +50,18 @@ impl DeviceImpl {
                         continue;
                     }
 
-                    // Resolves an issue where there are orphaned adapters. fixes #33
-                    let is_orphaned_adapter = check_adapter_if_orphaned_devices(name);
-                    if !is_orphaned_adapter {
-                        // Try to open an existing Wintun adapter.
-                        break TunDevice::open(
-                            wintun_file,
-                            name,
-                            ring_capacity,
-                            delete_driver,
-                            wintun_log,
-                        )?;
-                    }
+                    // Explicit same-name adapters are opened, never replaced after an
+                    // open failure. Delegate adapter lifetime to the official DLL.
+                    break TunDevice::open(
+                        wintun_file,
+                        name,
+                        ring_capacity,
+                        delete_driver,
+                        wintun_log,
+                    )?;
                 }
                 let description = config.description.as_deref().unwrap_or(name);
-                match TunDevice::create(
+                let tun_device = TunDevice::create(
                     wintun_file,
                     name,
                     description,
@@ -81,15 +69,8 @@ impl DeviceImpl {
                     ring_capacity,
                     delete_driver,
                     wintun_log,
-                ) {
-                    Ok(tun_device) => break tun_device,
-                    Err(e) => {
-                        if attempts > 3 {
-                            Err(e)?
-                        }
-                        attempts += 1;
-                    }
-                }
+                )?;
+                break tun_device;
             };
 
             DeviceImpl {

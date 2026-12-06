@@ -14,12 +14,9 @@ use windows_sys::Win32::System::Threading::{WaitForMultipleObjects, INFINITE};
 use crate::platform::windows::ffi;
 use crate::platform::windows::ffi::encode_utf16;
 
-mod adapter;
-mod adapter_win7;
+mod create_retry;
 mod wintun_log;
 mod wintun_raw;
-
-pub use adapter::check_adapter_if_orphaned_devices;
 
 /// The maximum size of wintun's internal ring buffer (in bytes)
 pub const MAX_RING_CAPACITY: u32 = 0x400_0000;
@@ -491,14 +488,23 @@ impl TunDevice {
             //SAFETY: the function is loaded from the wintun dll properly, we are providing valid
             //pointers, and all the strings are correct null terminated UTF-16. This safety rationale
             //applies for all Wintun* functions below
-            let adapter = win_tun.WintunCreateAdapter(
-                name_utf16.as_ptr(),
-                description_utf16.as_ptr(),
-                guid.as_ref().map_or(ptr::null(), |guid| guid),
-            );
-            if adapter.is_null() {
-                Err(io::Error::last_os_error())?
-            }
+            let adapter = create_retry::create_with_retry(
+                || {
+                    let adapter = win_tun.WintunCreateAdapter(
+                        name_utf16.as_ptr(),
+                        description_utf16.as_ptr(),
+                        guid.as_ref().map_or(ptr::null(), |guid| guid),
+                    );
+                    if adapter.is_null() {
+                        // Capture before sleep, logging or any other OS call.
+                        Err(io::Error::last_os_error())
+                    } else {
+                        Ok(adapter)
+                    }
+                },
+                std::thread::sleep,
+                windows_sys::Win32::Foundation::ERROR_ALREADY_EXISTS as i32,
+            )?;
             let mut luid: wintun_raw::NET_LUID = std::mem::zeroed();
             win_tun.WintunGetAdapterLUID(adapter, &mut luid as *mut wintun_raw::NET_LUID);
 
