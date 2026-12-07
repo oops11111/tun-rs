@@ -1,3 +1,7 @@
+// Modification notice (Nextfo fork; notice added 2026-12-07): restored the local
+// GUID_NETWORK_ADAPTER definition instead of importing it from device.rs.
+// Later TAP/SetupAPI code is retained. See NEXTFO-MODIFICATIONS.md.
+
 use crate::platform::windows::ffi;
 use crate::platform::windows::ffi::decode_utf16;
 use scopeguard::{guard, ScopeGuard};

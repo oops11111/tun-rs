@@ -1,3 +1,8 @@
+// Modification notice (Nextfo fork; notice added 2026-12-07): removed the orphan-helper
+// modules/export and wrapped only CreateAdapter with bounded raw-183 retries.
+// DLL loading and the remaining Wintun API path are retained.
+// See NEXTFO-MODIFICATIONS.md.
+
 use bytes::buf::UninitSlice;
 use std::os::windows::io::{AsRawHandle, OwnedHandle};
 use std::sync::atomic::{AtomicBool, Ordering};

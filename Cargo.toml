@@ -1,3 +1,8 @@
+# Modification notice (Nextfo fork; notice added 2026-12-07): removed the Windows
+# Devices_Properties/SystemInformation features used by the reverted orphan helpers.
+# Package version, dependency versions and remaining platform features are retained.
+# See NEXTFO-MODIFICATIONS.md; upstream authorship and license are unchanged.
+
 [package]
 name = "tun-rs"
 version = "2.8.16"
