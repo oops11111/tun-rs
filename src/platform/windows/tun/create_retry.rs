@@ -1,3 +1,8 @@
+// Addition notice (Nextfo fork; notice added 2026-12-07): this new bounded retry
+// policy and fake tests support only CreateAdapter name-conflict retries.
+// At most three calls and two waits; no adapter enumeration or open fallback.
+// See NEXTFO-MODIFICATIONS.md; no copyright owner is assigned by this notice.
+
 //! Bounded retry policy for the CreateAdapter call only, not device setup.
 use std::{io, time::Duration};
 

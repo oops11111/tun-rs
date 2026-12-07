@@ -1,3 +1,8 @@
+// Modification notice (Nextfo fork; notice added 2026-12-07): removed orphan-helper
+// selection and broad create retries; explicit same-name adapters use open without
+// create fallback. The adapter GUID definition is local to tap/iface.rs again.
+// Later platform code is retained. See NEXTFO-MODIFICATIONS.md.
+
 use crate::builder::DeviceConfig;
 use crate::platform::windows::dns;
 use crate::platform::windows::netsh;
